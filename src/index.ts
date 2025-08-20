@@ -12,8 +12,14 @@ async function main() {
     version: '1.0.0'
   });
 
+  // First, register the capabilities
+  server.registerCapabilities({
+    tools: {}
+  });
+
   const pulumiServer = new PulumiServer();
 
+  // Then set up the request handlers
   server.setRequestHandler(pulumiServer.listToolsSchema, pulumiServer.handleListTools.bind(pulumiServer));
   server.setRequestHandler(pulumiServer.callToolSchema, pulumiServer.handleCallTool.bind(pulumiServer));
 
@@ -21,6 +27,7 @@ async function main() {
 }
 
 main().catch((error) => {
+  console.error('MCP Server failed to start:', error);
   process.exit(1);
 });
 
