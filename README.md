@@ -7,7 +7,7 @@ This project provides a server interface for managing TigerData Cloud services u
 
 ## Quick Setup for MCP Clients (e.g., Cursor)
 
-1. **In your main project’s `.env` file, add:**
+1. **In your main project's `.env` file, add:**
    ```
    PULUMI_PROJECT_PATH=/absolute/path/to/your/project/infra
    ```
@@ -18,7 +18,108 @@ This project provides a server interface for managing TigerData Cloud services u
    > This ensures the MCP server can always find and use your project's `.env` file, no matter where the MCP server is installed or run. Setting it in your shell profile makes it available in every terminal session.
 3. **Configure your MCP client (e.g., Cursor) as needed (e.g., with `mcp.json`).**
 
-That’s it! You can now use all MCP features in your client, and the MCP server will automatically use your configuration.
+That's it! You can now use all MCP features in your client, and the MCP server will automatically use your configuration.
+
+## MCP Configuration Setup
+
+### For Cursor IDE
+
+Create or update your MCP configuration file at `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "tigerdata-pulumi": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/tigerdata-pulumi-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "PULUMI_PROJECT_PATH": "/absolute/path/to/your/project/infra"
+      }
+    }
+  }
+}
+```
+
+**Example paths:**
+- If your server is at: `/Users/username/projects/tigerdata-pulumi-mcp-server/`
+- And your Pulumi infra is at: `/Users/username/projects/my-project/infra/`
+- Your config would be:
+
+```json
+{
+  "mcpServers": {
+    "tigerdata-pulumi": {
+      "command": "node",
+      "args": [
+        "/Users/username/projects/tigerdata-pulumi-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "PULUMI_PROJECT_PATH": "/Users/username/projects/my-project/infra"
+      }
+    }
+  }
+}
+```
+
+### For Other MCP Clients
+
+#### Claude Desktop
+Add to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "tigerdata-pulumi": {
+      "command": "node",
+      "args": ["/path/to/tigerdata-pulumi-mcp-server/dist/index.js"],
+      "env": {
+        "PULUMI_PROJECT_PATH": "/path/to/your/project/infra"
+      }
+    }
+  }
+}
+```
+
+#### Anthropic's Inspector (Debugging Tool)
+Add this to your MCP config for debugging:
+
+```json
+{
+  "mcpServers": {
+    "inspector": {
+      "command": "npx",
+      "args": ["--yes", "@anthropic-ai/inspector"]
+    }
+  }
+}
+```
+
+### Configuration Options
+
+| Option | Description | Required | Default |
+|--------|-------------|----------|---------|
+| `command` | Command to run the server | Yes | `node` |
+| `args` | Array of command arguments | Yes | `["/path/to/dist/index.js"]` |
+| `env.PULUMI_PROJECT_PATH` | Path to your Pulumi infrastructure directory | Yes | None |
+
+### After Configuration
+
+1. **Restart your MCP client** (Cursor, Claude Desktop, etc.)
+2. **Verify connection** - you should see the server connect successfully
+3. **Test tools** - try using one of the available TimescaleDB tools:
+   - `timescale_create_service`
+   - `timescale_create_services`
+   - `timescale_delete_service`
+   - `timescale_list_services`
+
+### Troubleshooting MCP Connection
+
+- **"No tools or prompts" error**: Ensure the server path in your config is correct
+- **Server not found**: Verify the `dist/index.js` file exists and the path is absolute
+- **Permission denied**: Make sure the server directory is readable
+- **Environment variables**: Confirm `PULUMI_PROJECT_PATH` is set correctly
 
 ---
 
