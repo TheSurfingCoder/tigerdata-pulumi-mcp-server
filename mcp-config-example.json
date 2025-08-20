@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "tigerdata-pulumi": {
+      "command": "node",
+      "args": ["/path/to/your/tigerdata-pulumi-mcp-server/dist/index.js"],
+      "env": {
+        "PULUMI_PROJECT_PATH": "/path/to/your/pulumi/project"
+      }
+    }
+  }
+} 
